@@ -18,7 +18,7 @@
 - `index.html` — 전체 사이트 (수정 대부분 여기)
 - `manifest.webmanifest` — PWA(홈 화면 추가 시 전체화면)
 - `supabase_setup.sql` — Supabase 테이블/정책/스토리지 생성 SQL
-- `images/` — 사진 (main, gallery-01~19, venue-1~4, story-*, app-icon 등). 장당 200~470KB로 리사이즈됨. 전체 ~8MB.
+- `images/` — 사진 (main, gallery-01~23, venue-1~4, story-*, app-icon 등). 장당 200~470KB로 리사이즈됨. 전체 ~8MB.
 - `music/bgm.mp3` — 배경음악
 - `backup/` — 사용자 백업본(`index_pinter.html`, `index_origin.html` 등). git 추적 대상 아님.
 
@@ -67,7 +67,7 @@
 ## 9. 현재 이슈 / 이어서 할 것 (2026-09-24 기준)
 - GitHub Pages 배포 실패 문제는 **Cloudflare Pages로 이전하며 해소**됨.
 - 하객 사진 업로드 개방일: **2026-12-18 00:00** (사전 테스트 위해 예식 하루 전으로 앞당김). `uploadGate()` / `uploadPhotos()` 두 곳 + 안내 문구.
-- 갤러리: `GALLERY_SKIP=[4,17]` 로 삭제된 사진 제외. 남은 16장.
+- 갤러리: gallery-01~23 총 23장 (`GALLERY_SKIP` 비어 있음).
 - RSVP 조회: Supabase rsvp_select 정책 실행 완료(작동 확인됨).
 - 비밀 공간 비밀번호 입력: type=tel + text-security 로 숫자패드+마스킹 처리 완료.
 - **미확정**: 신부측 부모님 계좌 2개, 드론 영상 섹션 존치 여부(`#filmSection` display:none).
