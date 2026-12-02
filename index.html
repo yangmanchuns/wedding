@@ -14,6 +14,14 @@
 <meta property="og:url" content="https://bowon-byeongmin.pages.dev/" />
 <meta property="og:locale" content="ko_KR" />
 <meta name="twitter:card" content="summary_large_image" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#0d1a30" />
+<link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png" />
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="병민♥보원" />
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js" crossorigin="anonymous"></script>
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=b811b9a27eda364420cbc58bd53d3fa8&autoload=false&libraries=services"></script>
@@ -297,6 +305,8 @@
   .tabs button.on{background:var(--warm);color:#2a2418;border-color:var(--warm);font-weight:700}
   .tabpanel{display:none}
   .tabpanel.on{display:block}
+  .install-steps{margin:14px 0 6px;padding-left:20px;line-height:1.9;font-size:14px}
+  .install-steps .ios-share{display:inline-block;padding:0 6px;border:1px solid var(--frost-line);border-radius:6px;font-size:12px}
   .sgrid{columns:2;column-gap:8px}
   .sdl{margin:0 0 12px;text-align:center}
   .sdl .btn{width:100%}
@@ -755,6 +765,7 @@
     <div class="center">
       <button class="btn" onclick="shareKakao()">카카오톡 공유</button>
       <button class="btn" onclick="copyText(location.href,'링크가 복사되었습니다')">링크 복사</button>
+      <button class="btn" id="installBtn" style="display:none" onclick="installApp()">앱으로 설치</button>
     </div>
     <p class="foot-sign">양병민 · 김보원</p>
     <p class="foot-note">2026. 12. 19. SAT PM 12:30 · 로얄파크컨벤션</p>
@@ -792,6 +803,20 @@
 </div>
 
 <!-- 비밀 공간 -->
+<div class="overlay" id="installSheet" onclick="if(event.target===this)closeSheet(this)">
+  <div class="sheet">
+    <div class="grab"></div>
+    <button class="x" onclick="closeSheet(this.closest('.overlay'))">✕</button>
+    <h3>홈 화면에 추가</h3>
+    <p class="sub">청첩장을 앱처럼 바로 열 수 있어요</p>
+    <ol class="install-steps">
+      <li>Safari 아래(또는 위) 막대의 <b>공유</b> 버튼 <span class="ios-share">⬆︎</span> 을 누르세요</li>
+      <li>목록을 내려 <b>홈 화면에 추가</b> 를 누르세요</li>
+      <li>오른쪽 위 <b>추가</b> 를 누르면 끝!</li>
+    </ol>
+  </div>
+</div>
+
 <div class="overlay" id="secretPwSheet" onclick="if(event.target===this)closeSheet(this)">
   <div class="sheet" style="text-align:center">
     <div class="grab"></div>
@@ -1150,6 +1175,23 @@
       });
     }).catch(function(){msg.textContent='다운로드에 실패했어요. 네트워크를 확인하고 다시 시도해 주세요';toast('다운로드에 실패했어요');})
     .then(function(){btn.disabled=false;_uploading=Math.max(0,_uploading-1);});
+  }
+  /* 앱으로 설치 — 안드로이드·PC 크롬은 설치 창(beforeinstallprompt), 아이폰 Safari 는 '홈 화면에 추가' 안내,
+     카카오톡 인앱 브라우저는 설치가 안 되므로 바깥 브라우저로 연다. 이미 설치해서 연 경우엔 버튼을 숨긴다. */
+  var _installEvt=null;
+  var _ua=navigator.userAgent||'';
+  var _isIOS=/iPhone|iPad|iPod/.test(_ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var _isKakao=/KAKAOTALK/i.test(_ua);
+  var _isStandalone=(window.matchMedia&&(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches))||navigator.standalone===true;
+  function _showInstall(on){var b=document.getElementById('installBtn');if(b)b.style.display=on?'':'none';}
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();_installEvt=e;if(!_isStandalone)_showInstall(true);});
+  window.addEventListener('appinstalled',function(){_installEvt=null;_showInstall(false);toast('홈 화면에 설치되었어요 💌');});
+  document.addEventListener('DOMContentLoaded',function(){ if(!_isStandalone&&(_isKakao||(_isIOS&&/Safari/.test(_ua)&&!/CriOS|FxiOS|EdgiOS/.test(_ua))))_showInstall(true); });
+  function installApp(){
+    if(_installEvt){var e=_installEvt;_installEvt=null;e.prompt();e.userChoice.then(function(c){if(c&&c.outcome!=='accepted')_installEvt=e;});return;}
+    if(_isKakao){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.origin+'/');toast("브라우저에서 '앱으로 설치'를 눌러 주세요");return;}
+    if(_isIOS){openSheet('installSheet');return;}
+    toast("브라우저 메뉴(⋮)에서 '앱 설치' 또는 '홈 화면에 추가'를 눌러 주세요");
   }
   function secretTab(n){
     document.getElementById('stab1').classList.toggle('on',n===1);

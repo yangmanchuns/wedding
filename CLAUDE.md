@@ -16,7 +16,7 @@
 
 ## 3. 파일 구조
 - `index.html` — 전체 사이트 (수정 대부분 여기)
-- `manifest.webmanifest` — PWA(홈 화면 추가 시 전체화면)
+- `manifest.webmanifest` — PWA(홈 화면 추가 시 전체화면). index.html head 에서 link. 아이콘 `images/icon-192/512/maskable-512.png`, `apple-touch-icon.png`(남색 배경 하트). 하단 footer 의 **앱으로 설치** 버튼 = `installApp()` (안드로이드 설치창 / 아이폰 안내 시트 `#installSheet` / 카카오 인앱은 외부 브라우저로)
 - `supabase_setup.sql` — Supabase 테이블/정책/스토리지 생성 SQL
 - `images/` — 사진 (main, gallery-01~23, venue-1~4, story-*, app-icon 등). 장당 200~470KB로 리사이즈됨. 전체 ~8MB.
 - `music/bgm.mp3` — 배경음악
@@ -66,7 +66,7 @@
 
 ## 9. 현재 이슈 / 이어서 할 것 (2026-09-24 기준)
 - GitHub Pages 배포 실패 문제는 **Cloudflare Pages로 이전하며 해소**됨.
-- 하객 사진 업로드 개방일: **2026-12-18 00:00** (사전 테스트 위해 예식 하루 전으로 앞당김). `uploadGate()` / `uploadPhotos()` 두 곳 + 안내 문구.
+- 하객 사진 업로드: 2026-12-02 날짜 제한 해제(`uploadGate()` 는 항상 true).
 - 갤러리: gallery-01~23 총 23장 (`GALLERY_SKIP` 비어 있음).
 - RSVP 조회: Supabase rsvp_select 정책 실행 완료(작동 확인됨).
 - 비밀 공간 비밀번호 입력: type=tel + text-security 로 숫자패드+마스킹 처리 완료.
