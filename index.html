@@ -1159,6 +1159,8 @@
     }).catch(function(){msg.textContent='다운로드에 실패했어요. 네트워크를 확인하고 다시 시도해 주세요';toast('다운로드에 실패했어요');})
     .then(function(){btn.disabled=false;_uploading=Math.max(0,_uploading-1);});
   }
+  /* 크롬이 들어오자마자 띄우는 '앱 설치' 안내(미니 인포바)를 막는다. 메뉴의 '홈 화면에 추가'로는 그대로 설치된다. */
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();});
   function secretTab(n){
     document.getElementById('stab1').classList.toggle('on',n===1);
     document.getElementById('stab2').classList.toggle('on',n===2);
