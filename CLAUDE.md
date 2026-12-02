@@ -34,7 +34,7 @@
   - `app-dress` 드레스 코드
   - `app-guestbook` 방명록 (Supabase 실시간)
   - `app-upload` 사진 올리기 (하객 업로드; 2026-12-02 날짜 제한 해제 — 언제든 업로드 가능)
-- **비밀 공간** `app-secret`: 홈 아이콘 없음. 홈의 `♥`를 **7번 클릭 → 비밀번호 → 탭2개(하객 사진 / 참석여부 데이터)**. 비번은 **코드에 없음** — Supabase `get_rsvp(pw)` RPC가 서버에서 해시 검증.
+- **비밀 공간** `app-secret`: 홈 아이콘 없음. 홈의 `♥`를 **7번 클릭 → 비밀번호 → 탭2개(하객 사진 / 참석여부 데이터)**. 하객 사진 탭에 **전체 다운로드(ZIP)** — JSZip 을 클릭 시 CDN 에서 불러와 원본을 STORE 로 묶음. 비번은 **코드에 없음** — Supabase `get_rsvp(pw)` RPC가 서버에서 해시 검증.
 
 ## 5. 외부 서비스
 - **Supabase** (DB+Storage+Realtime): URL/anon key는 `index.html` 상단 `SUPABASE_URL`/`SUPABASE_ANON_KEY`에 있음. anon key는 원래 공개용(보안은 RLS로).

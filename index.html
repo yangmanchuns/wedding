@@ -298,6 +298,10 @@
   .tabpanel{display:none}
   .tabpanel.on{display:block}
   .sgrid{columns:2;column-gap:8px}
+  .sdl{margin:0 0 12px;text-align:center}
+  .sdl .btn{width:100%}
+  .sdl .btn:disabled{opacity:.6;cursor:default}
+  .sdl-msg{margin-top:6px;font-size:12px;color:var(--muted,#8a8a8a);min-height:1em}
   .sgrid .gcell{margin:0 0 8px}
   .sgrid .gcell img{pointer-events:auto;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
   .lightbox.lb-save img{pointer-events:auto;-webkit-touch-callout:default}
@@ -811,6 +815,10 @@
       <button id="stab2" onclick="secretTab(2)">참석 여부</button>
     </div>
     <div id="spanel1" class="tabpanel on">
+      <div id="secretDl" class="sdl" style="display:none">
+        <button type="button" id="secretDlBtn" class="btn btn-warm" onclick="downloadAllPhotos()">전체 다운로드 (ZIP)</button>
+        <div id="secretDlMsg" class="sdl-msg"></div>
+      </div>
       <div id="secretPhotos" class="sgrid"></div>
       <div id="secretEmpty" class="gb-empty">아직 올라온 사진이 없어요</div>
     </div>
@@ -1095,11 +1103,53 @@
     sb.from('photos').select('*').order('created_at',{ascending:false}).then(function(r){
       if(r.error){empty.textContent='불러오기에 실패했어요 (사진 조회 권한 확인 필요)';empty.style.display='block';return;}
       var rows=r.data||[];
+      SECRET_ROWS=rows;
+      document.getElementById('secretDl').style.display=rows.length?'block':'none';
+      document.getElementById('secretDlMsg').textContent=rows.length?('사진 '+rows.length+'장'):'';
       if(!rows.length){empty.textContent='아직 올라온 사진이 없어요';empty.style.display='block';return;}
       empty.style.display='none';
       SECRET_SRCS=rows.map(function(x){return x.url;});
       grid.innerHTML=rows.map(function(x,i){return '<button type="button" class="gcell" onclick="openSecretLb('+i+')"><img loading="lazy" src="'+x.url+'" alt="하객 사진" /></button>';}).join('');
     });
+  }
+  var SECRET_ROWS=[];
+  /* 하객 사진 일괄 다운로드: JSZip 을 그때 불러와 원본을 받아 ZIP 하나로 묶는다(jpg 라 압축 없이 STORE).
+     실패한 사진은 건너뛰고 몇 장인지 알려 준다. */
+  function _loadJsZip(){
+    if(window.JSZip)return Promise.resolve(window.JSZip);
+    return new Promise(function(ok,ng){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';s.onload=function(){ok(window.JSZip);};s.onerror=function(){ng(new Error('jszip'));};document.head.appendChild(s);});
+  }
+  function _pad(n,w){n=String(n);while(n.length<w)n='0'+n;return n;}
+  function _stamp(iso){var d=new Date(iso);if(isNaN(d))return '';return d.getFullYear()+_pad(d.getMonth()+1,2)+_pad(d.getDate(),2)+'_'+_pad(d.getHours(),2)+_pad(d.getMinutes(),2)+_pad(d.getSeconds(),2);}
+  function downloadAllPhotos(){
+    var rows=SECRET_ROWS.slice(),btn=document.getElementById('secretDlBtn'),msg=document.getElementById('secretDlMsg');
+    if(!rows.length){toast('받을 사진이 없어요');return;}
+    btn.disabled=true;msg.textContent='준비 중…';_uploading++;
+    _loadJsZip().then(function(JSZip){
+      var zip=new JSZip(),done=0,fail=0,i=0,w=String(rows.length).length,names={};
+      function next(){
+        if(i>=rows.length)return Promise.resolve();
+        var k=i++,x=rows[k];
+        var ext=((x.path||x.url||'').match(/\.([a-zA-Z0-9]{2,5})(?:\?|$)/)||[,'jpg'])[1].toLowerCase();
+        var name=_pad(rows.length-k,w)+'_'+(_stamp(x.created_at)||'photo')+'.'+ext;
+        while(names[name])name=name.replace(/(\.[^.]+)$/,'_1$1');names[name]=1;
+        return fetch(x.url,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.blob();})
+          .then(function(b){zip.file(name,b,{binary:true});done++;},function(){fail++;})
+          .then(function(){msg.textContent='사진 받는 중… '+(done+fail)+' / '+rows.length;return next();});
+      }
+      return Promise.all([next(),next(),next(),next()]).then(function(){
+        if(!done)throw new Error('none');
+        msg.textContent='ZIP 만드는 중…';
+        return zip.generateAsync({type:'blob',compression:'STORE'},function(m){msg.textContent='ZIP 만드는 중… '+Math.floor(m.percent)+'%';});
+      }).then(function(blob){
+        var d=new Date(),fn='하객사진_'+d.getFullYear()+_pad(d.getMonth()+1,2)+_pad(d.getDate(),2)+'_'+done+'장.zip';
+        var a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();
+        setTimeout(function(){URL.revokeObjectURL(u);},60000);
+        msg.textContent=done+'장 받음'+(fail?(' · '+fail+'장 실패'):'');
+        toast(fail?(done+'장 저장 · '+fail+'장은 받지 못했어요'):(done+'장을 ZIP 으로 저장했어요'));
+      });
+    }).catch(function(){msg.textContent='다운로드에 실패했어요. 네트워크를 확인하고 다시 시도해 주세요';toast('다운로드에 실패했어요');})
+    .then(function(){btn.disabled=false;_uploading=Math.max(0,_uploading-1);});
   }
   function secretTab(n){
     document.getElementById('stab1').classList.toggle('on',n===1);
