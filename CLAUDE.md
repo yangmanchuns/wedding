@@ -16,7 +16,7 @@
 
 ## 3. 파일 구조
 - `index.html` — 전체 사이트 (수정 대부분 여기)
-- `manifest.webmanifest` — PWA(홈 화면 추가 시 전체화면). index.html head 에서 link. 아이콘 `images/icon-192/512/maskable-512.png`, `apple-touch-icon.png`(남색 배경 하트). 하단 footer 의 **앱으로 설치** 버튼 = `installApp()` (안드로이드 설치창 / 아이폰 안내 시트 `#installSheet` / 카카오 인앱은 외부 브라우저로)
+- `manifest.webmanifest` — PWA(홈 화면 추가 시 전체화면). index.html head 에서 link. 아이콘 `images/icon-192/512/maskable-512.png`, `apple-touch-icon.png`(남색 배경 하트). 설치 버튼은 두지 않음 — 브라우저의 "홈 화면에 추가/앱 설치"로만 설치.
 - `supabase_setup.sql` — Supabase 테이블/정책/스토리지 생성 SQL
 - `images/` — 사진 (main, gallery-01~23, venue-1~4, story-*, app-icon 등). 장당 200~470KB로 리사이즈됨. 전체 ~8MB.
 - `music/bgm.mp3` — 배경음악
